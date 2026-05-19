@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locales — Pedí DeUna</title>
+  <style>
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f4ef;color:#21142f}
+    main{max-width:900px;margin:auto;padding:30px 16px}
+    h1{font-size:36px;margin:0 0 8px}
+    p{color:#6b6178}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .grid{display:grid;gap:14px;margin-top:22px}
+    .card{background:white;border-radius:22px;padding:18px;box-shadow:0 10px 30px #0001;display:flex;justify-content:space-between;gap:14px;align-items:center}
+    .card h2{margin:0 0 6px;font-size:21px}
+    .card small{color:#6b6178}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    a{border-radius:999px;padding:10px 14px;font-weight:900;text-decoration:none}
+    .view{background:#d71920;color:white}
+    .dash{background:#111;color:white}
+    .url{background:#f2f2f2;color:#111}
+    @media(max-width:650px){.card{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Locales Pedí DeUna</h1>
+      <p>Cada restaurante tiene su propia URL pública para usar en el QR.</p>
+    </div>
+    <a class="dash" href="/admin">Administración</a>
+  </div>
+  <div id="list" class="grid"></div>
+</main>
+<script>
+async function load(){
+  const res=await fetch('/api/businesses');
+  const data=await res.json();
+  const list=document.getElementById('list');
+  list.innerHTML=data.map(b=>`
+    <article class="card">
+      <div>
+        <h2>${b.name}</h2>
+        <small>${b.description || ''}</small><br>
+        <small><strong>URL:</strong> /l/${b.slug}</small>
+      </div>
+      <div class="actions">
+        <a class="url" href="/l/${b.slug}">/l/${b.slug}</a>
+        <a class="view" href="/l/${b.slug}" target="_blank">Ver cliente</a>
+        <a class="dash" href="/admin" target="_blank">Administrar</a>
+      </div>
+    </article>
+  `).join('');
+}
+load();
+</script>
+</body>
+</html>

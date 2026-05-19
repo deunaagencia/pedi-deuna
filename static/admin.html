@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Administración — Pedí DeUna</title>
+  <style>
+    :root{
+      --bg:#f7f4ef;--card:#fff;--text:#21142f;--muted:#7e748b;--line:#eee7f2;
+      --purple:#6F3996;--purple2:#efe4ff;--red:#EF4345;--cyan:#5CC6D0;--yellow:#FCB643;
+      --green:#35a66b;--shadow:0 16px 45px rgba(40,20,70,.09)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    a{text-decoration:none;color:inherit}
+    .shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+    .sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:12px}
+    .mark{width:46px;height:46px;border-radius:15px;background:#fff;color:var(--red);box-shadow:var(--shadow);display:grid;place-items:center;font-size:38px;font-weight:900;line-height:1}
+    .brand strong,.brand span{display:block}.brand span{color:var(--muted);font-size:12px}
+    .nav{display:grid;gap:8px}
+    .nav button{border:0;background:transparent;text-align:left;padding:12px 14px;border-radius:13px;color:#5f536c;font-weight:900}
+    .nav button.active,.nav button:hover{background:var(--purple2);color:var(--purple)}
+    .sidebar-bottom{margin-top:auto;background:#faf7ff;border-radius:18px;padding:14px}
+    .sidebar-bottom strong,.sidebar-bottom span{display:block}.sidebar-bottom span{color:var(--muted);font-size:12px;margin-top:4px}
+    .main{padding:24px 28px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
+    .kicker{margin:0 0 5px;color:var(--purple);font-weight:900;letter-spacing:.08em;font-size:12px}
+    h1{margin:0;font-size:32px} .muted{color:var(--muted)}
+    .top-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+    .btn{border:0;border-radius:14px;padding:11px 14px;font-weight:900;background:#fff;box-shadow:var(--shadow);color:var(--purple)}
+    .btn.primary{background:var(--purple);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.dark{background:#111;color:#fff}
+    .select-local{border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);font-weight:900;min-width:240px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+    .stat{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:16px;display:flex;gap:13px;align-items:center}
+    .stat-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:20px}
+    .stat:nth-child(1) .stat-icon{background:var(--purple2);color:var(--purple)}
+    .stat:nth-child(2) .stat-icon{background:#e8fbff;color:#008999}
+    .stat:nth-child(3) .stat-icon{background:#e9fff2;color:var(--green)}
+    .stat:nth-child(4) .stat-icon{background:#fff5d8;color:#b27800}
+    .stat span,.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:24px;margin:2px 0}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-bottom:16px}
+    .panel{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:18px}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .panel-head h2{margin:0;font-size:18px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 13px;font-weight:900;color:#62536f}
+    .tabs button.active{background:#111;color:#fff}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .form-grid.full{grid-template-columns:1fr}
+    label{font-size:12px;color:#594e66;font-weight:900}
+    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#fff;outline:none}
+    textarea{min-height:78px;resize:vertical}
+    input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple2)}
+    .field{display:grid;gap:6px}
+    .field.wide{grid-column:1/-1}
+    .save{border:0;border-radius:14px;background:var(--purple);color:#fff;padding:13px 15px;font-weight:900}
+    .save.red{background:var(--red)}
+    .list{display:grid;gap:9px;max-height:520px;overflow:auto;padding-right:4px}
+    .item{border:1px solid var(--line);border-radius:17px;padding:12px;display:grid;gap:8px;background:#fff}
+    .item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .item h3{margin:0;font-size:16px}.item p{margin:3px 0;color:var(--muted);font-size:13px}
+    .item-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .mini{border:0;border-radius:11px;padding:8px 10px;font-weight:900;background:#f2ebff;color:var(--purple)}
+    .mini.red{background:#ffe8e8;color:var(--red)} .mini.dark{background:#111;color:#fff}
+    .url-box{background:#111;color:#fff;border-radius:18px;padding:14px;display:grid;gap:9px}
+    .url-box code{display:block;background:#222;border-radius:12px;padding:11px;overflow:auto;color:#fff}
+    .orders-head,.order-row{display:grid;grid-template-columns:.7fr 1.2fr 1fr .8fr .7fr;gap:8px;align-items:center;font-size:13px}
+    .orders-head{color:var(--muted);font-weight:900;border-bottom:1px solid var(--line);padding-bottom:9px}
+    .order-row{padding:10px 0;border-bottom:1px solid #f2ecf6}
+    .status{display:inline-block;padding:5px 9px;border-radius:999px;background:#e9fff2;color:var(--green);font-size:11px;font-weight:900}
+    .hidden{display:none!important}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--purple);color:#fff;border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);font-weight:900;transition:.25s ease;z-index:100}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+    .danger-note{background:#fff4f4;color:#a81818;border:1px solid #ffd1d1;border-radius:14px;padding:11px;font-size:13px}
+    @media(max-width:1050px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto}.nav{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+    @media(max-width:650px){.main{padding:16px}.top{flex-direction:column}.top-actions{justify-content:flex-start}.stats{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}.orders-head{display:none}.order-row{grid-template-columns:1fr;background:#fbf8ff;padding:12px;border-radius:14px}.select-local{min-width:0;width:100%}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">∪</div>
+      <div><strong>pedí deuna</strong><span>Administración total</span></div>
+    </div>
+
+    <nav class="nav">
+      <button class="active" onclick="showTab('resumen', this)">Resumen</button>
+      <button onclick="showTab('locales', this)">Locales</button>
+      <button onclick="showTab('productos', this)">Productos</button>
+      <button onclick="showTab('categorias', this)">Categorías</button>
+      <button onclick="showTab('comunicacion', this)">Comunicación</button>
+      <button onclick="showTab('pedidos', this)">Pedidos</button>
+      <button onclick="showTab('solicitudes', this)">Solicitudes</button>
+      <button onclick="showTab('urls', this)">URLs / QR</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <strong>DeUna Admin</strong>
+      <span>Gestión de restaurantes, cartas y comunicación.</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <p class="kicker">ADMINISTRACIÓN</p>
+        <h1 id="title">Pedí DeUna</h1>
+        <div class="muted" id="subtitle">Sistema multi-restaurante</div>
+      </div>
+      <div class="top-actions">
+        <select id="businessSelect" class="select-local" onchange="selectBusiness(this.value)"></select>
+        <a id="publicLink" class="btn primary" target="_blank">Ver cliente</a>
+        <a class="btn" href="/restaurantes">Lista pública</a>
+      </div>
+    </header>
+
+    <section class="stats">
+      <article class="stat"><div class="stat-icon">🏪</div><div><span>Locales</span><strong id="statBusinesses">0</strong><small>Activos</small></div></article>
+      <article class="stat"><div class="stat-icon">🛒</div><div><span>Pedidos</span><strong id="statOrders">0</strong><small>Del local</small></div></article>
+      <article class="stat"><div class="stat-icon">☷</div><div><span>Productos</span><strong id="statProducts">0</strong><small>En carta</small></div></article>
+      <article class="stat"><div class="stat-icon">💬</div><div><span>Frases</span><strong id="statPhrases">0</strong><small>Comunicación</small></div></article>
+    </section>
+
+    <section id="tab-resumen" class="tab-page">
+      <div class="grid">
+        <article class="panel">
+          <div class="panel-head"><h2>Pedidos recientes</h2><button class="mini" onclick="loadOrders()">Actualizar</button></div>
+          <div class="orders-head"><span>ID</span><span>Pedido</span><span>Estado</span><span>Total</span><span>Hora</span></div>
+          <div id="ordersPreview"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>URL del restaurante</h2></div>
+          <div class="url-box">
+            <span>Link público para QR:</span>
+            <code id="currentUrl"></code>
+            <button class="save" onclick="copyCurrentUrl()">Copiar URL</button>
+          </div>
+          <br>
+          <div class="danger-note">Cada restaurante tiene su propia URL. Esa URL es la que va impresa en el QR.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tab-locales" class="tab-page hidden">
+      <div class="grid">
+        <article class="panel">
+          <div class="panel-head"><h2>Crear nuevo restaurante/local</h2></div>
+          <form id="businessForm" class="form-grid">
+            <div class="field"><label>Nombre</label><input name="name" required placeholder="Ej: Café Central"></div>
+            <div class="field"><label>URL / slug</label><input name="slug" placeholder="Ej: cafe-central"></div>
+            <div class="field wide"><label>Descripción</label><textarea name="description" placeholder="Carta accesible con apoyos de comunicación"></textarea></div>
+            <div class="field"><label>Tipo</label><select name="business_type"><option value="restaurant">Restaurante</option><option value="cafe">Café</option><option value="pharmacy">Farmacia</option><option value="hotel">Hotel</option><option value="event">Evento</option><option value="other">Otro</option></select></div>
+            <div class="field"><label>&nbsp;</label><button class="save" type="submit">Crear local</button></div>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Editar local seleccionado</h2></div>
+          <form id="businessEditForm" class="form-grid">
+            <div class="field"><label>Nombre</label><input name="name" required></div>
+            <div class="field"><label>URL / slug</label><input name="slug" required></div>
+            <div class="field wide"><label>Descripción</label><textarea name="description"></textarea></div>
+            <div class="field"><label>Tipo</label><select name="business_type"><option value="restaurant">Restaurante</option><option value="cafe">Café</option><option value="pharmacy">Farmacia</option><option value="hotel">Hotel</option><option value="event">Evento</option><option value="other">Otro</option></select></div>
+            <div class="field"><label>Estado</label><select name="status"><option value="active">Activo</option><option value="inactive">Inactivo</option><option value="suspended">Suspendido</option></select></div>
+            <div class="field wide"><button class="save" type="submit">Guardar cambios</button></div>
+          </form>
+        </article>
+      </div>
+
+      <article class="panel">
+        <div class="panel-head"><h2>Todos los locales</h2></div>
+        <div id="businessesList" class="list"></div>
+      </article>
+    </section>
+
+    <section id="tab-productos" class="tab-page hidden">
+      <div class="grid">
+        <article class="panel">
+          <div class="panel-head"><h2 id="productFormTitle">Nuevo producto</h2></div>
+          <form id="productForm" class="form-grid">
+            <input type="hidden" name="id">
+            <div class="field"><label>Categoría</label><select name="category_id" id="productCategory"></select></div>
+            <div class="field"><label>Precio</label><input name="price" type="number" step="0.01" value="0"></div>
+            <div class="field wide"><label>Nombre</label><input name="name" required placeholder="Ej: Café con leche"></div>
+            <div class="field wide"><label>Descripción</label><textarea name="short_description" placeholder="Texto claro y breve"></textarea></div>
+            <div class="field wide"><label>Imagen URL</label><input name="image_url" placeholder="https://..."></div>
+            <div class="field"><label>Disponible</label><select name="is_available"><option value="true">Sí</option><option value="false">No</option></select></div>
+            <div class="field"><label>&nbsp;</label><button class="save" type="submit">Guardar producto</button></div>
+            <div class="field wide"><button class="btn" type="button" onclick="resetProductForm()">Cancelar edición / limpiar</button></div>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Productos del local</h2><button class="mini" onclick="loadProducts()">Actualizar</button></div>
+          <div id="productsList" class="list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tab-categorias" class="tab-page hidden">
+      <div class="grid">
+        <article class="panel">
+          <div class="panel-head"><h2 id="categoryFormTitle">Nueva categoría</h2></div>
+          <form id="categoryForm" class="form-grid">
+            <input type="hidden" name="id">
+            <div class="field"><label>Nombre</label><input name="name" required placeholder="Ej: Bebidas"></div>
+            <div class="field"><label>Color</label><input name="color" value="#5CC6D0"></div>
+            <div class="field wide"><label>Descripción</label><textarea name="description"></textarea></div>
+            <div class="field"><label>Activa</label><select name="is_active"><option value="true">Sí</option><option value="false">No</option></select></div>
+            <div class="field"><label>&nbsp;</label><button class="save" type="submit">Guardar categoría</button></div>
+            <div class="field wide"><button class="btn" type="button" onclick="resetCategoryForm()">Cancelar edición / limpiar</button></div>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Categorías del local</h2></div>
+          <div id="categoriesList" class="list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tab-comunicacion" class="tab-page hidden">
+      <div class="grid">
+        <article class="panel">
+          <div class="panel-head"><h2 id="phraseFormTitle">Nueva frase rápida</h2></div>
+          <form id="phraseForm" class="form-grid">
+            <input type="hidden" name="id">
+            <div class="field"><label>Categoría</label><select name="category"><option value="pronouns">Pronombres</option><option value="verbs">Verbos</option><option value="urgency">Urgencia</option><option value="restaurant">Restaurante</option><option value="custom">Personalizada</option></select></div>
+            <div class="field"><label>Color</label><input name="color" value="#FCB643"></div>
+            <div class="field wide"><label>Texto visible</label><input name="phrase" required placeholder="Ej: Necesito ayuda"></div>
+            <div class="field wide"><label>Texto hablado</label><textarea name="spoken_text" required placeholder="Necesito ayuda, por favor."></textarea></div>
+            <div class="field"><label>Activa</label><select name="is_active"><option value="true">Sí</option><option value="false">No</option></select></div>
+            <div class="field"><label>&nbsp;</label><button class="save" type="submit">Guardar frase</button></div>
+            <div class="field wide"><button class="btn" type="button" onclick="resetPhraseForm()">Cancelar edición / limpiar</button></div>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Frases del local</h2></div>
+          <div id="phrasesList" class="list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tab-pedidos" class="tab-page hidden">
+      <article class="panel">
+        <div class="panel-head"><h2>Pedidos del local</h2><button class="mini" onclick="loadOrders()">Actualizar</button></div>
+        <div class="orders-head"><span>ID</span><span>Pedido</span><span>Estado</span><span>Total</span><span>Hora</span></div>
+        <div id="ordersList"></div>
+      </article>
+    </section>
+
+    <section id="tab-solicitudes" class="tab-page hidden">
+      <article class="panel">
+        <div class="panel-head"><h2>Solicitudes / ayuda / cuenta</h2><button class="mini" onclick="loadRequests()">Actualizar</button></div>
+        <div id="requestsList" class="list"></div>
+      </article>
+    </section>
+
+    <section id="tab-urls" class="tab-page hidden">
+      <article class="panel">
+        <div class="panel-head"><h2>URLs públicas para QR</h2></div>
+        <div id="urlsList" class="list"></div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let businesses = [];
+let currentBusiness = null;
+let categories = [];
+let products = [];
+let phrases = [];
+let orders = [];
+let requests = [];
+
+function api(path, options={}) {
+  return fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...options
+  });
+}
+
+function showToast(text) {
+  const toast = document.getElementById("toast");
+  toast.textContent = text;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function publicUrl(slug) {
+  return window.location.origin + "/l/" + slug;
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll(".tab-page").forEach(el => el.classList.add("hidden"));
+  document.getElementById("tab-" + name).classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+async function init() {
+  await loadBusinesses();
+  const pathSlug = window.location.pathname.split("/").filter(Boolean).pop();
+  let selected = businesses[0];
+  if (pathSlug && pathSlug !== "admin" && pathSlug !== "dashboard") {
+    const bySlug = businesses.find(b => b.slug === pathSlug);
+    if (bySlug) selected = bySlug;
+  }
+  if (selected) await selectBusiness(selected.id);
+}
+
+async function loadBusinesses() {
+  const res = await api("/api/businesses");
+  businesses = await res.json();
+
+  const select = document.getElementById("businessSelect");
+  select.innerHTML = businesses.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+
+  document.getElementById("statBusinesses").textContent = businesses.filter(b => b.status === "active").length;
+  renderBusinesses();
+  renderUrls();
+}
+
+async function selectBusiness(id) {
+  currentBusiness = businesses.find(b => Number(b.id) === Number(id));
+  if (!currentBusiness) return;
+
+  document.getElementById("businessSelect").value = currentBusiness.id;
+  document.getElementById("title").textContent = currentBusiness.name;
+  document.getElementById("subtitle").textContent = currentBusiness.description || "Local sin descripción";
+  document.getElementById("publicLink").href = "/l/" + currentBusiness.slug;
+  document.getElementById("currentUrl").textContent = publicUrl(currentBusiness.slug);
+
+  fillBusinessEditForm();
+
+  await Promise.all([
+    loadCategories(),
+    loadProducts(),
+    loadPhrases(),
+    loadOrders(),
+    loadRequests()
+  ]);
+}
+
+function fillBusinessEditForm() {
+  const f = document.getElementById("businessEditForm");
+  f.name.value = currentBusiness.name || "";
+  f.slug.value = currentBusiness.slug || "";
+  f.description.value = currentBusiness.description || "";
+  f.business_type.value = currentBusiness.business_type || "restaurant";
+  f.status.value = currentBusiness.status || "active";
+}
+
+function renderBusinesses() {
+  const el = document.getElementById("businessesList");
+  el.innerHTML = businesses.map(b => `
+    <article class="item">
+      <div class="item-top">
+        <div>
+          <h3>${b.name}</h3>
+          <p>${b.description || "Sin descripción"}</p>
+          <p><strong>URL:</strong> /l/${b.slug}</p>
+        </div>
+        <span class="status">${b.status}</span>
+      </div>
+      <div class="item-actions">
+        <button class="mini" onclick="selectBusiness(${b.id});showTab('resumen')">Administrar</button>
+        <a class="mini dark" href="/l/${b.slug}" target="_blank">Ver cliente</a>
+        <button class="mini" onclick="copyText('${publicUrl(b.slug)}')">Copiar URL</button>
+        <button class="mini red" onclick="deleteBusiness(${b.id})">Eliminar</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+function renderUrls() {
+  const el = document.getElementById("urlsList");
+  el.innerHTML = businesses.map(b => `
+    <article class="item">
+      <h3>${b.name}</h3>
+      <p>URL pública para QR:</p>
+      <code>${publicUrl(b.slug)}</code>
+      <div class="item-actions">
+        <a class="mini dark" href="/l/${b.slug}" target="_blank">Abrir</a>
+        <button class="mini" onclick="copyText('${publicUrl(b.slug)}')">Copiar</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+async function loadCategories() {
+  const res = await api(`/api/businesses/${currentBusiness.id}/categories`);
+  categories = await res.json();
+  document.getElementById("productCategory").innerHTML =
+    categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+  renderCategories();
+}
+
+function renderCategories() {
+  const el = document.getElementById("categoriesList");
+  el.innerHTML = categories.map(c => `
+    <article class="item">
+      <div class="item-top">
+        <div>
+          <h3>${c.name}</h3>
+          <p>${c.description || ""}</p>
+          <p><strong>Color:</strong> ${c.color}</p>
+        </div>
+        <span style="width:34px;height:34px;border-radius:12px;background:${c.color};border:1px solid #ddd"></span>
+      </div>
+      <div class="item-actions">
+        <button class="mini" onclick='editCategory(${JSON.stringify(c)})'>Editar</button>
+        <button class="mini red" onclick="deleteCategory(${c.id})">Eliminar</button>
+      </div>
+    </article>
+  `).join("") || "<p class='muted'>No hay categorías.</p>";
+}
+
+async function loadProducts() {
+  const res = await api(`/api/businesses/${currentBusiness.id}/products`);
+  products = await res.json();
+  document.getElementById("statProducts").textContent = products.length;
+  renderProducts();
+}
+
+function renderProducts() {
+  const el = document.getElementById("productsList");
+  el.innerHTML = products.map(p => `
+    <article class="item">
+      <div class="item-top">
+        <div>
+          <h3>${p.name}</h3>
+          <p>${p.short_description || ""}</p>
+          <p><strong>${p.category_name || "Sin categoría"}</strong> · $${Number(p.price || 0).toLocaleString("es-AR")}</p>
+        </div>
+        ${p.image_url ? `<img src="${p.image_url}" style="width:66px;height:66px;object-fit:cover;border-radius:14px">` : ""}
+      </div>
+      <div class="item-actions">
+        <button class="mini" onclick='editProduct(${JSON.stringify(p)})'>Editar</button>
+        <button class="mini red" onclick="deleteProduct(${p.id})">Eliminar</button>
+      </div>
+    </article>
+  `).join("") || "<p class='muted'>No hay productos.</p>";
+}
+
+async function loadPhrases() {
+  const res = await api(`/api/businesses/${currentBusiness.id}/quick-phrases`);
+  phrases = await res.json();
+  document.getElementById("statPhrases").textContent = phrases.length;
+  renderPhrases();
+}
+
+function renderPhrases() {
+  const el = document.getElementById("phrasesList");
+  el.innerHTML = phrases.map(p => `
+    <article class="item">
+      <div class="item-top">
+        <div>
+          <h3>${p.phrase}</h3>
+          <p>${p.spoken_text}</p>
+          <p><strong>${p.category}</strong></p>
+        </div>
+        <span style="width:34px;height:34px;border-radius:12px;background:${p.color};border:1px solid #ddd"></span>
+      </div>
+      <div class="item-actions">
+        <button class="mini" onclick='editPhrase(${JSON.stringify(p)})'>Editar</button>
+        <button class="mini red" onclick="deletePhrase(${p.id})">Eliminar</button>
+      </div>
+    </article>
+  `).join("") || "<p class='muted'>No hay frases.</p>";
+}
+
+async function loadOrders() {
+  const res = await api(`/api/businesses/${currentBusiness.id}/orders`);
+  orders = await res.json();
+  document.getElementById("statOrders").textContent = orders.length;
+  renderOrders("ordersList");
+  renderOrders("ordersPreview", true);
+}
+
+function renderOrders(target, preview=false) {
+  const el = document.getElementById(target);
+  const data = preview ? orders.slice(0,5) : orders;
+  if (!data.length) {
+    const demo = [
+      {id:105, spoken_message:"Waffle con jamón y queso", status:"preparing", total_amount:2500, created_at:"-- 14:30"},
+      {id:104, spoken_message:"Café con leche", status:"delivered", total_amount:4000, created_at:"-- 13:15"},
+      {id:103, spoken_message:"Media luna", status:"new", total_amount:1500, created_at:"-- 12:40"},
+    ];
+    el.innerHTML = demo.map(orderRow).join("");
+    return;
+  }
+  el.innerHTML = data.map(orderRow).join("");
+}
+
+function orderRow(o) {
+  return `
+    <div class="order-row">
+      <span>#${o.id}</span>
+      <span>${o.spoken_message || (o.items?.[0]?.product_name || "Pedido")}</span>
+      <span><b class="status">${o.status || "new"}</b></span>
+      <span>$${Number(o.total_amount || 0).toLocaleString("es-AR")}</span>
+      <span>${(o.created_at || "").slice(11,16) || "--"}</span>
+    </div>
+  `;
+}
+
+async function loadRequests() {
+  const res = await api(`/api/businesses/${currentBusiness.id}/assistance-requests`);
+  requests = await res.json();
+  renderRequests();
+}
+
+function renderRequests() {
+  const el = document.getElementById("requestsList");
+  el.innerHTML = requests.map(r => `
+    <article class="item">
+      <h3>${r.request_type}</h3>
+      <p>${r.message}</p>
+      <p>${r.created_at || ""}</p>
+    </article>
+  `).join("") || "<p class='muted'>No hay solicitudes.</p>";
+}
+
+document.getElementById("businessForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target).entries());
+  const res = await api("/api/businesses", {method:"POST", body:JSON.stringify(d)});
+  if (!res.ok) { showToast((await res.json()).detail || "Error"); return; }
+  e.target.reset();
+  showToast("Local creado");
+  await loadBusinesses();
+});
+
+document.getElementById("businessEditForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target).entries());
+  const res = await api(`/api/businesses/${currentBusiness.id}`, {method:"PUT", body:JSON.stringify(d)});
+  if (!res.ok) { showToast((await res.json()).detail || "Error"); return; }
+  showToast("Local actualizado");
+  await loadBusinesses();
+  const updated = await res.json();
+  await selectBusiness(updated.id);
+});
+
+document.getElementById("productForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  const d = Object.fromEntries(new FormData(f).entries());
+  const payload = {
+    business_id: currentBusiness.id,
+    category_id: Number(d.category_id),
+    name: d.name,
+    short_description: d.short_description,
+    full_description: d.short_description,
+    price: Number(d.price || 0),
+    image_url: d.image_url,
+    is_available: d.is_available === "true"
+  };
+  const id = d.id;
+  const res = await api(id ? `/api/products/${id}` : "/api/products", {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) { showToast("No se pudo guardar"); return; }
+  resetProductForm();
+  showToast("Producto guardado");
+  await loadProducts();
+});
+
+document.getElementById("categoryForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  const d = Object.fromEntries(new FormData(f).entries());
+  const payload = {
+    business_id: currentBusiness.id,
+    name: d.name,
+    description: d.description,
+    color: d.color,
+    is_active: d.is_active === "true"
+  };
+  const id = d.id;
+  const res = await api(id ? `/api/categories/${id}` : "/api/categories", {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) { showToast((await res.json()).detail || "No se pudo guardar"); return; }
+  resetCategoryForm();
+  showToast("Categoría guardada");
+  await loadCategories();
+});
+
+document.getElementById("phraseForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  const d = Object.fromEntries(new FormData(f).entries());
+  const payload = {
+    business_id: currentBusiness.id,
+    category: d.category,
+    phrase: d.phrase,
+    spoken_text: d.spoken_text,
+    color: d.color,
+    is_active: d.is_active === "true"
+  };
+  const id = d.id;
+  const res = await api(id ? `/api/quick-phrases/${id}` : "/api/quick-phrases", {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) { showToast("No se pudo guardar"); return; }
+  resetPhraseForm();
+  showToast("Frase guardada");
+  await loadPhrases();
+});
+
+function editProduct(p) {
+  showTab("productos", document.querySelectorAll(".nav button")[2]);
+  const f = document.getElementById("productForm");
+  f.id.value = p.id;
+  f.category_id.value = p.category_id;
+  f.name.value = p.name;
+  f.short_description.value = p.short_description || "";
+  f.price.value = p.price || 0;
+  f.image_url.value = p.image_url || "";
+  f.is_available.value = p.is_available ? "true" : "false";
+  document.getElementById("productFormTitle").textContent = "Editar producto";
+}
+
+function resetProductForm() {
+  const f = document.getElementById("productForm");
+  f.reset();
+  f.id.value = "";
+  document.getElementById("productFormTitle").textContent = "Nuevo producto";
+}
+
+function editCategory(c) {
+  showTab("categorias", document.querySelectorAll(".nav button")[3]);
+  const f = document.getElementById("categoryForm");
+  f.id.value = c.id;
+  f.name.value = c.name;
+  f.description.value = c.description || "";
+  f.color.value = c.color || "#5CC6D0";
+  f.is_active.value = c.is_active ? "true" : "false";
+  document.getElementById("categoryFormTitle").textContent = "Editar categoría";
+}
+
+function resetCategoryForm() {
+  const f = document.getElementById("categoryForm");
+  f.reset();
+  f.id.value = "";
+  f.color.value = "#5CC6D0";
+  document.getElementById("categoryFormTitle").textContent = "Nueva categoría";
+}
+
+function editPhrase(p) {
+  showTab("comunicacion", document.querySelectorAll(".nav button")[4]);
+  const f = document.getElementById("phraseForm");
+  f.id.value = p.id;
+  f.category.value = p.category;
+  f.phrase.value = p.phrase;
+  f.spoken_text.value = p.spoken_text;
+  f.color.value = p.color || "#FCB643";
+  f.is_active.value = p.is_active ? "true" : "false";
+  document.getElementById("phraseFormTitle").textContent = "Editar frase";
+}
+
+function resetPhraseForm() {
+  const f = document.getElementById("phraseForm");
+  f.reset();
+  f.id.value = "";
+  f.color.value = "#FCB643";
+  document.getElementById("phraseFormTitle").textContent = "Nueva frase rápida";
+}
+
+async function deleteProduct(id) {
+  if (!confirm("¿Eliminar producto?")) return;
+  await api(`/api/products/${id}`, {method:"DELETE"});
+  showToast("Producto eliminado");
+  await loadProducts();
+}
+
+async function deleteCategory(id) {
+  if (!confirm("¿Eliminar categoría?")) return;
+  const res = await api(`/api/categories/${id}`, {method:"DELETE"});
+  if (!res.ok) { showToast((await res.json()).detail || "No se pudo eliminar"); return; }
+  showToast("Categoría eliminada");
+  await loadCategories();
+}
+
+async function deletePhrase(id) {
+  if (!confirm("¿Eliminar frase?")) return;
+  await api(`/api/quick-phrases/${id}`, {method:"DELETE"});
+  showToast("Frase eliminada");
+  await loadPhrases();
+}
+
+async function deleteBusiness(id) {
+  if (!confirm("Esto elimina el local y sus datos. ¿Continuar?")) return;
+  await api(`/api/businesses/${id}`, {method:"DELETE"});
+  showToast("Local eliminado");
+  await loadBusinesses();
+  if (businesses[0]) await selectBusiness(businesses[0].id);
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text);
+  showToast("URL copiada");
+}
+
+function copyCurrentUrl() {
+  copyText(publicUrl(currentBusiness.slug));
+}
+
+setInterval(() => {
+  if (currentBusiness) {
+    loadOrders();
+    loadRequests();
+  }
+}, 8000);
+
+init();
+</script>
+</body>
+</html>

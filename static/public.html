@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedí DeUna — Carta accesible</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;padding-bottom:110px}
+    header{position:sticky;top:0;z-index:10;background:#efe4d2;border-bottom:1px solid #ddd}
+    .topbar{max-width:1000px;margin:auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .nav{display:flex;gap:8px;margin-bottom:8px}
+    .nav button{border:none;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer;background:white;color:#333}
+    .nav button.active{background:#111;color:white}
+    h1{margin:0;font-size:28px}
+    .subtitle{margin:4px 0 0;color:#6b6257;font-size:14px}
+    .cart-wrap{display:flex;align-items:center;gap:8px}
+    .panel-link{background:white;color:#111;border-radius:999px;padding:9px 12px;font-weight:900;text-decoration:none;font-size:13px}
+    .cart-btn{position:relative;border:none;background:#d71920;color:white;border-radius:16px;padding:12px 15px;font-size:22px;cursor:pointer}
+    .cart-count{position:absolute;top:-8px;right:-8px;background:#111;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+    main{max-width:1000px;margin:auto;padding:0 16px}
+    .tabs-box{position:sticky;top:92px;z-index:9;background:white;border-bottom:1px solid #ddd;padding:12px 0}
+    .search{display:flex;align-items:center;background:#f7f7f7;border:1px solid #ddd;border-radius:16px;padding:10px 12px;margin-bottom:10px}
+    .search input{width:100%;border:none;background:transparent;outline:none;font-size:16px;margin-left:8px}
+    .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+    .tab{border:none;border-radius:999px;padding:10px 14px;background:#eee;font-weight:900;white-space:nowrap;cursor:pointer}
+    .tab.active{background:#111;color:white}
+    .section-title{font-size:22px;font-weight:900;margin:20px 0 14px}
+    .products{display:grid;gap:14px}
+    .product{display:grid;grid-template-columns:92px 1fr;gap:14px;background:white;border-radius:24px;padding:12px;box-shadow:0 2px 8px #0001}
+    .product img{width:92px;height:92px;object-fit:cover;border-radius:18px}
+    .product h3{margin:0;font-size:18px;font-weight:900}
+    .product p{margin:6px 0;color:#666;font-size:14px;line-height:1.3}
+    .price{font-size:18px;font-weight:900;margin:10px 0}
+    .actions{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+    button{font-family:inherit}
+    .audio,.add,.small,.listen,.pay,.message-btn{border:none;cursor:pointer;font-weight:900}
+    .audio{background:#d71920;color:white;border-radius:12px;padding:11px 13px}
+    .add{background:#d71920;color:white;border-radius:12px;padding:12px 16px}
+    .qty{display:flex;gap:8px;align-items:center;background:#f1f1f1;border-radius:14px;padding:5px}
+    .small{width:34px;height:34px;border-radius:10px;background:white;font-size:18px}
+    .small.plus{background:#d71920;color:white}
+    .bottom{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:white;border-top:1px solid #ddd;padding:14px 16px;box-shadow:0 -4px 18px #0002}
+    .bottom-inner{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .bottom p{margin:0;color:#666}.bottom strong{font-size:19px}
+    .bottom button{border:none;background:#d71920;color:white;border-radius:16px;padding:14px 18px;font-weight:900}
+    .modal{display:none;position:fixed;inset:0;background:#0008;z-index:50;padding:16px}
+    .panel{margin-left:auto;max-width:430px;height:100%;background:white;border-radius:26px;padding:18px;display:flex;flex-direction:column}
+    .panel-head{display:flex;justify-content:space-between;align-items:center}
+    .close{border:none;background:#eee;border-radius:12px;width:38px;height:38px;font-size:20px}
+    .cart-items{flex:1;overflow:auto;display:grid;gap:10px;margin:14px 0}
+    .cart-item{display:flex;gap:10px;border:1px solid #ddd;border-radius:18px;padding:10px}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:14px}
+    .cart-item h3{margin:0;font-size:16px}
+    .cart-total{border-top:1px solid #ddd;padding-top:14px}
+    .total-row{display:flex;justify-content:space-between;font-size:22px;font-weight:900;margin-bottom:12px}
+    .listen,.pay{width:100%;border-radius:16px;padding:15px;margin-top:8px;font-size:16px}
+    .listen{background:#111;color:white}
+    .pay{background:#d71920;color:white}
+    .message-window{background:white;border:3px solid #111;border-radius:22px;padding:12px;margin-bottom:14px}
+    .message-title{font-size:14px;font-weight:900;margin-bottom:8px;color:#444}
+    .message-text{min-height:58px;background:#f7f7f7;border-radius:16px;padding:14px;font-size:24px;font-weight:900;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .placeholder{color:#999;font-size:18px}
+    .message-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+    .message-btn{border-radius:14px;padding:13px 10px;font-size:15px}
+    .say{background:#d71920;color:white}.delete{background:#111;color:white}.clear{background:#eee;color:#111}
+    .communication-layout{display:grid;grid-template-columns:145px 1fr;gap:12px}
+    .pronouns{display:flex;flex-direction:column;gap:10px;position:sticky;top:190px}
+    .vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+    .vocab-card{border:3px solid #e5e5e5;background:white;border-radius:22px;min-height:160px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;font-weight:900;box-shadow:0 2px 8px #0001;cursor:pointer}
+    .vocab-card img{width:86px;height:86px;object-fit:contain}
+    .pronombre{background:#fff3a6;border-color:#f2d94e}.verbo{background:#c9f4c9;border-color:#63c96b}.urgente{background:#ffc9c9;border-color:#e53935}
+    .vocab-speak{width:100%;border:none;border-radius:12px;background:#d71920;color:white;font-weight:900;padding:9px}
+    .loading{padding:30px;background:white;border-radius:24px;text-align:center;font-weight:900}
+    @media(max-width:620px){
+      body{padding-bottom:105px}
+      main{padding:0 8px}.topbar{padding:10px 12px}.tabs-box{top:88px}
+      h1{font-size:23px}.subtitle{font-size:12px}
+      .communication-layout{grid-template-columns:1fr;gap:10px}
+      .pronouns{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+      .vocab-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+      .vocab-card{min-height:112px;padding:6px;border-radius:16px;font-size:12px;gap:4px}
+      .vocab-card img{width:46px;height:46px}
+      .vocab-speak{font-size:11px;padding:7px 4px;border-radius:10px}
+      .message-window{padding:8px;border-radius:16px}
+      .message-text{font-size:18px;min-height:48px;padding:10px}
+      .message-actions{grid-template-columns:1fr;gap:6px}
+      .message-btn{padding:10px;font-size:13px}
+      .product{grid-template-columns:82px 1fr}
+      .product img{width:82px;height:82px}
+      .panel-link{display:none}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div>
+      <div class="nav">
+        <button id="menuNav" class="active" onclick="changePage('menu')">Carta</button>
+        <button id="communicationNav" onclick="changePage('communication')">Comunicación</button>
+      </div>
+      <h1 id="pageTitle">Carta</h1>
+      <p class="subtitle" id="businessDescription">Cargando local...</p>
+    </div>
+    <div class="cart-wrap">
+      <a class="panel-link" id="adminLink" href="/dashboard">Panel</a>
+      <button class="cart-btn" onclick="openCart()">🛒<span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="tabs-box">
+    <div class="search">🔎<input id="searchInput" placeholder="Buscar en la carta" oninput="render()"></div>
+    <div class="tabs" id="tabs"></div>
+  </section>
+  <h2 class="section-title" id="sectionTitle"></h2>
+  <section class="products" id="content"><div class="loading">Cargando carta...</div></section>
+</main>
+
+<div class="bottom" id="bottom">
+  <div class="bottom-inner">
+    <div><p>Tu pedido</p><strong id="bottomText">0 producto/s · $0</strong></div>
+    <button onclick="openCart()">Ver carrito</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="closeCart()">
+  <aside class="panel" onclick="event.stopPropagation()">
+    <div class="panel-head"><h2>Carrito</h2><button class="close" onclick="closeCart()">✕</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-total">
+      <div class="total-row"><span>Total</span><span id="cartTotal">$0</span></div>
+      <button class="listen" onclick="speakOrder()">Escuchar pedido</button>
+      <button class="pay" onclick="sendOrder()">Enviar pedido</button>
+      <button class="pay" onclick="askBill()">Pedir la cuenta</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+let business=null;
+let products=[];
+let categories=[];
+let quickPhrases=[];
+let page='menu';
+let activeCategory='';
+let cart={};
+let message=[];
+
+const slug=window.location.pathname.split('/').filter(Boolean).pop();
+
+function money(n){return '$'+Number(n||0).toLocaleString('es-AR')}
+function moneyText(n){return Number(n||0).toLocaleString('es-AR')+' pesos'}
+
+function speak(t){
+  if(!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)){
+    showFallbackMessage(t); return;
+  }
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='es-AR'; u.rate=0.95; u.pitch=1;
+    window.speechSynthesis.speak(u);
+  }catch(e){ showFallbackMessage(t); }
+}
+
+function showFallbackMessage(t){
+  const el=document.getElementById('messageText');
+  if(el){ el.innerHTML=t; } else { alert(t); }
+}
+
+async function loadBusiness(){
+  const response=await fetch('/api/public/businesses/'+slug);
+  if(!response.ok){
+    document.getElementById('content').innerHTML='<div class="loading">No se encontró este local.</div>';
+    return;
+  }
+  const data=await response.json();
+  business=data.business;
+  products=data.products.map(p=>({
+    id:p.id,
+    category_id:p.category_id,
+    category:(data.categories.find(c=>c.id===p.category_id)||{}).name,
+    title:p.name,
+    description:p.short_description || p.full_description || '',
+    price:p.price,
+    image:p.image_url || 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=900'
+  }));
+  categories=data.categories.map(c=>c.name);
+  quickPhrases=data.quick_phrases || [];
+  activeCategory=categories[0] || '';
+  document.getElementById('pageTitle').textContent=business.name;
+  document.getElementById('businessDescription').textContent=business.description || 'Carta accesible';
+  document.getElementById('adminLink').href='/dashboard/'+business.slug;
+  renderTabs(); render(); updateCart();
+}
+
+function changePage(p){
+  page=p;
+  document.getElementById('menuNav').classList.toggle('active',p==='menu');
+  document.getElementById('communicationNav').classList.toggle('active',p==='communication');
+  document.getElementById('searchInput').placeholder=p==='menu'?'Buscar en la carta':'Buscar vocabulario';
+  document.getElementById('searchInput').value='';
+  renderTabs(); render();
+}
+
+function renderTabs(){
+  const tabs=document.getElementById('tabs');
+  if(page==='menu'){
+    tabs.innerHTML=categories.map(c=>`<button class="tab ${c===activeCategory?'active':''}" onclick="activeCategory='${escapeAttr(c)}';renderTabs();render()">${c}</button>`).join('');
+  }else{
+    tabs.innerHTML='<button class="tab active">Restaurante</button>';
+  }
+}
+
+function escapeAttr(s){return String(s).replaceAll("'", "\\'")}
+
+function render(){ page==='menu'?renderMenu():renderCommunication(); }
+
+function renderMenu(){
+  document.getElementById('sectionTitle').textContent=activeCategory || 'Carta';
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const list=products.filter(p=>p.category===activeCategory&&(p.title+' '+p.description).toLowerCase().includes(q));
+  document.getElementById('content').className='products';
+  document.getElementById('content').innerHTML=list.map(p=>{
+    const q=cart[p.id]||0;
+    return `<article class="product">
+      <img src="${p.image}">
+      <div>
+        <h3>${p.title}</h3>
+        <p>${p.description}</p>
+        <div class="price">${money(p.price)}</div>
+        <div class="actions">
+          <button class="audio" onclick="speak('${escapeAttr(p.title)}. ${escapeAttr(p.description)}. Precio ${moneyText(p.price)}')">🔊</button>
+          ${q?`<div class="qty"><button class="small" onclick="removeOne(${p.id})">−</button><b>${q}</b><button class="small plus" onclick="add(${p.id})">+</button></div>`:`<button class="add" onclick="add(${p.id})">+ Agregar</button>`}
+        </div>
+      </div>
+    </article>`;
+  }).join('') || '<p>No hay productos.</p>';
+}
+
+async function arasaac(s,img){
+  try{
+    const r=await fetch('https://api.arasaac.org/api/pictograms/es/search/'+encodeURIComponent(s));
+    const d=await r.json();
+    if(d[0]&&d[0]._id) img.src='https://api.arasaac.org/api/pictograms/'+d[0]._id+'?download=false';
+  }catch(e){}
+}
+
+function groupClass(cat){
+  if(cat==='pronouns') return 'pronombre';
+  if(cat==='verbs') return 'verbo';
+  if(cat==='urgency') return 'urgente';
+  return 'otro';
+}
+
+function renderCommunication(){
+  document.getElementById('sectionTitle').textContent='Comunicación';
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const filtered=quickPhrases.filter(v=>v.phrase.toLowerCase().includes(q) || v.spoken_text.toLowerCase().includes(q));
+  const pron=filtered.filter(v=>v.category==='pronouns');
+  const rest=filtered.filter(v=>v.category!=='pronouns');
+
+  function card(v,i,p){
+    const cls=groupClass(v.category);
+    return `<button class="vocab-card ${cls}" onclick="addWord('${escapeAttr(v.phrase)}')">
+      <img id="pic-${p}-${i}">
+      <div>${v.phrase}</div>
+      <div class="vocab-speak">🔊 Decir</div>
+    </button>`;
+  }
+
+  document.getElementById('content').className='products';
+  document.getElementById('content').innerHTML=`
+    <div class="message-window">
+      <div class="message-title">Ventana de mensaje</div>
+      <div class="message-text" id="messageText"><span class="placeholder">Tocá pictogramas para armar el mensaje</span></div>
+      <div class="message-actions">
+        <button class="message-btn say" onclick="sayMessage()">🔊 Decir mensaje</button>
+        <button class="message-btn delete" onclick="deleteLast()">⌫ Borrar última</button>
+        <button class="message-btn clear" onclick="clearMessage()">Limpiar</button>
+      </div>
+    </div>
+    <div class="communication-layout">
+      <div class="pronouns">${pron.map((v,i)=>card(v,i,'p')).join('')}</div>
+      <div class="vocab-grid">${rest.map((v,i)=>card(v,i,'r')).join('')}</div>
+    </div>`;
+
+  pron.forEach((v,i)=>arasaac(v.phrase,document.getElementById('pic-p-'+i)));
+  rest.forEach((v,i)=>arasaac(v.phrase,document.getElementById('pic-r-'+i)));
+  updateMessage();
+}
+
+function addWord(w){message.push(w);updateMessage();speak(w)}
+function updateMessage(){
+  const el=document.getElementById('messageText');
+  if(!el)return;
+  el.innerHTML=message.length?message.join(' '):'<span class="placeholder">Tocá pictogramas para armar el mensaje</span>';
+}
+function deleteLast(){message.pop();updateMessage()}
+function clearMessage(){message=[];updateMessage()}
+function sayMessage(){speak(message.length?message.join(' '):'No hay mensaje armado')}
+
+function add(id){cart[id]=(cart[id]||0)+1;updateCart();renderMenu()}
+function removeOne(id){cart[id]--;if(cart[id]<=0)delete cart[id];updateCart();renderMenu()}
+function items(){return Object.keys(cart).map(id=>({...products.find(p=>p.id==id),quantity:cart[id]}))}
+function totals(){const it=items();return{it,count:it.reduce((s,i)=>s+i.quantity,0),total:it.reduce((s,i)=>s+i.quantity*i.price,0)}}
+
+function updateCart(){
+  const t=totals();
+  document.getElementById('cartCount').textContent=t.count;
+  document.getElementById('bottom').style.display=t.count?'block':'none';
+  document.getElementById('bottomText').textContent=t.count+' producto/s · '+money(t.total);
+  document.getElementById('cartTotal').textContent=money(t.total);
+  document.getElementById('cartItems').innerHTML=t.it.map(i=>`<div class="cart-item">
+    <img src="${i.image}">
+    <div>
+      <h3>${i.title}</h3>
+      <p>${money(i.price)} c/u</p>
+      <div class="qty"><button class="small" onclick="removeOne(${i.id})">−</button><b>${i.quantity}</b><button class="small plus" onclick="add(${i.id})">+</button></div>
+    </div>
+  </div>`).join('')||'<p>Carrito vacío.</p>';
+}
+
+function openCart(){updateCart();document.getElementById('modal').style.display='block'}
+function closeCart(){document.getElementById('modal').style.display='none'}
+function speakOrder(){
+  const t=totals();
+  if(!t.count){speak('El carrito está vacío.');return}
+  const d=t.it.map(i=>i.quantity+' '+i.title).join(', ');
+  speak('Hola, te pido '+d+'. Por favor.');
+}
+
+async function sendOrder(){
+  const t=totals();
+  if(!t.count){speak('El carrito está vacío.');return}
+  const d=t.it.map(i=>i.quantity+' '+i.title).join(', ');
+  const spoken='Hola, te pido '+d+'. Por favor.';
+  await fetch('/api/orders',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      business_id:business.id,
+      table_code:'QR general',
+      total_amount:t.total,
+      spoken_message:spoken,
+      notes:'',
+      items:t.it.map(i=>({product_id:i.id,product_name:i.title,quantity:i.quantity,unit_price:i.price,notes:''}))
+    })
+  });
+  speak('Tu pedido fue enviado. Muchas gracias.');
+  cart={}; updateCart(); closeCart();
+}
+
+async function askBill(){
+  const t=totals();
+  const msg='Te pido la cuenta, por favor. El total es '+moneyText(t.total)+'.';
+  await fetch('/api/assistance-requests',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({business_id:business.id,table_code:'QR general',request_type:'ask_bill',message:msg})
+  });
+  speak(msg);
+}
+
+loadBusiness();
+</script>
+</body>
+</html>
